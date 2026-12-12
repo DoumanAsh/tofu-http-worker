@@ -1,6 +1,6 @@
 name = "tofu-http-worker"
 main = "build/worker/shim.mjs"
-compatibility_date = "2024-09-23"
+compatibility_date = "2026-12-01"
 preview_urls = false
 
 [build]
