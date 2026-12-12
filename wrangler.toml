@@ -1,6 +1,7 @@
 name = "tofu-http-worker"
 main = "build/worker/shim.mjs"
 compatibility_date = "2024-09-23"
+preview_urls = false
 
 [build]
 command = "worker-build --release"
@@ -22,3 +23,6 @@ database_id = "879dba6a-2e51-422a-85b1-ab4653835212"
 [observability.logs]
 enabled = false
 invocation_logs = true
+
+[observability.traces]
+enabled = true
