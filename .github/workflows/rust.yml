@@ -16,13 +16,47 @@ on:
       - '.gitignore'
 
 jobs:
-  check:
+  check-tsc:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Prepare system
+        run: |
+          npm install
+
+      - name: Check typescript
+        run: |
+          npx tsc --noEmit
+
+  deployment-tsc:
+    needs: [check-tsc]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Prepare system
+        run: |
+          npm install
+
+      - name: Deploy release
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEPLOY_TOKEN }}
+        run: |
+          npx wrangler deploy --tag ${{ github.sha }} --message "${{ github.event.head_commit.message }}"
+
+  check-rust:
     if: github.event.pull_request.draft == false
     uses: DoumanAsh/douman-ci/.github/workflows/rust.yml@master
 
-  deployment:
-    needs: [check]
-    if: github.event_name != 'pull_request'
+  deployment-rust:
+    needs: [check-rust]
+    #if: github.event_name != 'pull_request'
+    if: false
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

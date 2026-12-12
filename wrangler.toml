@@ -1,10 +1,7 @@
 name = "tofu-http-worker"
-main = "build/worker/shim.mjs"
+main = "src/index.ts"
 compatibility_date = "2026-12-01"
 preview_urls = false
-
-[build]
-command = "worker-build --release"
 
 [build.upload]
 dir    = "build/worker"
