@@ -21,7 +21,7 @@ impl<'a> UserAgent<'a> {
     }
 }
 
-pub fn generate_hmac(auth: &str, secret: impl AsRef<str>) -> Option<(String, String)> {
+pub fn generate_hmac(auth: &str, secret: impl AsRef<str>) -> Option<(String, [u8; 32])> {
     let mut auth_buffer = [0u8; 1024];
     if let Some((prefix, value)) = auth.split_once(|ch: char| ch.is_whitespace()) {
         if !prefix.eq_ignore_ascii_case("basic") {
@@ -31,7 +31,6 @@ pub fn generate_hmac(auth: &str, secret: impl AsRef<str>) -> Option<(String, Str
         if let Some(auth) = based64::STANDARD_CODEC.decode_to(value.trim().as_bytes(), &mut auth_buffer).and_then(|size| core::str::from_utf8(&auth_buffer[..size]).ok()) {
             if let Some((user, token)) = auth.split_once(':') {
                 let hmac = lhash::hmac::<lhash::Sha256>(token.as_bytes(), secret.as_ref().as_bytes());
-                let hmac = based64::STANDARD_CODEC.encode_into_string(&hmac);
                 return Some((user.to_owned(), hmac))
             }
         }
@@ -72,8 +71,8 @@ mod tests {
     }
     #[test]
     fn should_generate_hmac() {
-        const USER: &str = "tofu-douman-cloudflare";
-        const TOKEN: &str = "omg token";
+        const USER: &str = "tofu-douman-test";
+        const TOKEN: &str = "1";
 
         let secret = r#"1"#;
         let auth = format!("{USER}:{TOKEN}");
@@ -81,6 +80,6 @@ mod tests {
 
         let (user, hmac) = generate_hmac(&format!("basic {encoded}"), secret).expect("generate");
         assert_eq!(user, user);
-        assert_eq!(hmac, "2/H6wN/xYfiKIYiDpI8XgmlK9hcYcynU3rQAQGNHr6Y=");
+        assert_eq!(hmac, [111, 246, 206, 237, 177, 193, 0, 38, 104, 73, 215, 228, 225, 52, 73, 201, 141, 28, 152, 229, 105, 153, 79, 141, 219, 254, 123, 82, 231, 128, 222, 173]);
     }
 }

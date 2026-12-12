@@ -12,6 +12,6 @@ CREATE TABLE IF NOT EXISTS tofu_locks (
 
 CREATE TABLE IF NOT EXISTS tofu_tokens (
     name   TEXT KEY NOT NULL,
-    token  TEXT NOT NULL, -- Store hmac of the token, not token itself
-    PRIMARY KEY (name, token)
+    hash   BLOB NOT NULL CHECK(length(hash) = 32), -- Store hmac of the token, not token itself
+    PRIMARY KEY (name, hash)
 );

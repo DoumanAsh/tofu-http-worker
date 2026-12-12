@@ -61,26 +61,17 @@ pub async fn fetch(req: HttpRequest, env: Env, _ctx: Context) -> Result<http::Re
     observability::enter_span_async("tofu-http-request", |span| async move {
         span.set_status(observability::SpanStatus::Ok);
 
-        let user_agent = match req.headers().get(http::header::USER_AGENT).and_then(|value| value.to_str().ok()).and_then(UserAgent::parse_header) {
-            Some(agent) => agent,
+        match req.headers().get(http::header::USER_AGENT).and_then(|value| value.to_str().ok()).and_then(UserAgent::parse_header) {
+            Some(_agent) => (),
             None => return response(String::new(), 404),
         };
 
-        span.set_attribute("http.route", "/:name");
-        span.set_attribute("http.request.method", req.method().as_str());
         if let Some(request_id) = req.headers().get(REQUEST_ID).and_then(|value| value.to_str().ok()) {
             span.set_attribute("http.request_id", request_id);
         }
-        if let Some(scheme) = req.uri().scheme_str() {
-            span.set_attribute("url.scheme", scheme);
-        }
-        span.set_attribute("url.path", req.uri().path());
         if let Some(query) = req.uri().query() {
             span.set_attribute("url.query", query);
         }
-        span.set_attribute("user_agent.name", user_agent.name);
-        span.set_attribute("user_agent.version", user_agent.version);
-
         let name = req.uri().path().trim_matches('/').to_owned();
         if name.is_empty() {
             return bad_request("missing state name");
@@ -92,12 +83,13 @@ pub async fn fetch(req: HttpRequest, env: Env, _ctx: Context) -> Result<http::Re
         //Verify user account has token associated with it
         //otherwise we reject all requests since I don't want randoms to use my http backend, duh
         if let Some(auth) = req.headers().get(http::header::AUTHORIZATION).and_then(|value| value.to_str().ok()) {
-            let secret_salt = zeroize::Zeroizing::new(env.secret("SECRET_SALT")?.to_string());
+            let secret_salt = env.secret("SECRET_SALT")?.to_string();
 
             if let Some((user, hmac)) = utils::generate_hmac(auth, secret_salt) {
                 span.set_attribute("user.id", user.as_str());
 
-                let stmt = db.prepare("SELECT COUNT(*) as count FROM tofu_tokens WHERE name = ?1 AND token = ?2");
+                let stmt = db.prepare("SELECT COUNT(*) as count FROM tofu_tokens WHERE name = ?1 AND hash = ?2");
+                let hmac = worker::js_sys::Uint8Array::new_from_slice(&hmac);
                 let query = stmt.bind(&[user.into(), hmac.into()])?;
                 match query.first::<u64>(Some("count")).await? {
                     Some(count) if count > 0 => {
@@ -256,10 +248,10 @@ fn lock_state(req: HttpRequest, db: &D1Database, name: &str) -> impl Future<Outp
         }
 
         // Try to acquire (race-safe enough for D1 single-writer semantics)
-        let stmt = db.prepare(
-            "INSERT INTO tofu_locks (name, lock_info, created_at)
-         VALUES (?1, ?2, datetime('now'))",
-        );
+        let stmt = db.prepare("
+            INSERT INTO tofu_locks (name, lock_info, created_at)
+            VALUES (?1, ?2, datetime('now'))
+        ");
         let query = stmt.bind(&[name.into(), body.into()])?;
 
         match query.run().await {

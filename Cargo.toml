@@ -19,11 +19,6 @@ http = "1"
 version = "1"
 features = ["http-body"]
 
-[dependencies.zeroize]
-version = "1"
-default-features = false
-features = ["alloc"]
-
 [dependencies.lhash]
 version = "1"
 features = ["sha256"]

@@ -14,6 +14,6 @@ Refer to [Tofu documentation](https://opentofu.org/docs/language/settings/backen
     - Rotating this secret shall invalidate all tokens
 - Requires [Basic Authorization](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication#basic_authentication_scheme):
     - Username must be registered in D1 database in `tofu_tokens` table written as `name` field
-    - Password shall be auth token, which is hmac encoded inside `tofu_tokens` as `token` field
+    - Password shall be auth token, which is hmac encoded inside `tofu_tokens` as `hash` field containing raw bytes
         - HMAC is computed using `SECRET_SALT` as secret and token as `input` to avoid storing full tokens in database
 
