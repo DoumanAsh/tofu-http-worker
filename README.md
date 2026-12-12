@@ -10,4 +10,10 @@ Refer to [Tofu documentation](https://opentofu.org/docs/language/settings/backen
 
 - The endpoint uses `/<state>` to identify every id for state, hence it cannot be empty or `/`
 - Requires [D1](https://www.cloudflare.com/products/d1/) provisioned with [schema](./schema/tofu.sql)
-- TODO: Implement `Authorization` to auth yourself
+- Environment secret `SECRET_SALT` must be set on worker to provide secret to hmac auth tokens
+    - Rotating this secret shall invalidate all tokens
+- Requires [Basic Authorization](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication#basic_authentication_scheme):
+    - Username must be registered in D1 database in `tofu_tokens` table written as `name` field
+    - Password shall be auth token, which is hmac encoded inside `tofu_tokens` as `token` field
+        - HMAC is computed using `SECRET_SALT` as secret and token as `input` to avoid storing full tokens in database
+

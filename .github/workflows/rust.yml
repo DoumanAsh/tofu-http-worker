@@ -19,3 +19,32 @@ jobs:
   check:
     if: github.event.pull_request.draft == false
     uses: DoumanAsh/douman-ci/.github/workflows/rust.yml@master
+
+  deployment:
+    needs: [check]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Prepare system
+        run: |
+          rustup update
+          cargo install worker-build
+          npm install wrangler@latest -D
+
+      - name: Build release
+        run: worker-build --release
+
+      - name: Upload folder as artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: cf-worker-wasm
+          path: build/worker
+
+      - name: Deploy release
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEPLOY_TOKEN }}
+        run: |
+          npx wrangler deploy --tag ${{ github.sha }} --message "${{ github.event.head_commit.message }}"
