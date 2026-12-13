@@ -1,0 +1,9 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "printWidth": 240,
+    "singleQuote": false,
+    "semi": true,
+    "tabWidth": 4,
+    "useTabs": false,
+    "ignorePatterns": [".github/"]
+}

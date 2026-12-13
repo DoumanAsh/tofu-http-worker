@@ -1,0 +1,15 @@
+{
+    "type": "module",
+    "scripts": {
+        "fmt": "oxfmt",
+        "fmt:check": "oxfmt --check"
+    },
+    "devDependencies": {
+        "@cloudflare/oxlint-config": "^0.3.0",
+        "oxfmt": "^0.82.0",
+        "oxlint": "^1.97.0",
+        "oxlint-tsgolint": "^7.0.2009",
+        "typescript": "^7.0.2",
+        "wrangler": "^4.173.1"
+    }
+}
