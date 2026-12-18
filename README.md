@@ -2,7 +2,7 @@
 
 [![Rust](https://github.com/DoumanAsh/tofu-http-worker/actions/workflows/rust.yml/badge.svg)](https://github.com/DoumanAsh/tofu-http-worker/actions/workflows/rust.yml)
 
-Simple [CloudFlare worker](https://developers.cloudflare.com/workers/languages/rust/) that provides http backend using D1 SQlite for storage
+Simple [CloudFlare worker](https://developers.cloudflare.com/workers/languages/rust/) that provides terraform/opentofu http backend using D1 SQlite for storage
 
 Refer to [Tofu documentation](https://opentofu.org/docs/language/settings/backends/http/) for how to setup
 
